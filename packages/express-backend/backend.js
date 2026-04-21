@@ -1,9 +1,11 @@
 // backend.js
 import express from "express";
+import cors from "cors";
 
 const app = express();
 const port = 8000;
 
+app.use(cors());
 app.use(express.json());
 
 const users = {
@@ -35,28 +37,23 @@ const users = {
     }
   ]
 };
-
 // Helper functions
 const findUserByName = (name) => {
   return users["users_list"].filter(
     (user) => user["name"] === name
   );
 };
-
 const findUserById = (id) =>
   users["users_list"].find((user) => user["id"] === id);
-
 const addUser = (user) => {
   users["users_list"].push(user);
   return user;
 };
-
 const findUserByNameAndJob = (name, job) => {
   return users["users_list"].filter(
     (user) => user["name"] === name && user["job"] === job
   );
 };
-
 const deleteUserById = (id) => {
   const index = users["users_list"].findIndex(
     (user) => user["id"] === id
@@ -67,12 +64,13 @@ const deleteUserById = (id) => {
   }
   return false;
 };
-
+const generateId = () => {
+  return Math.floor(Math.random() * 1000000).toString();
+};
 // Routes
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });
-
 app.get("/users", (req, res) => {
   const name = req.query.name;
   const job = req.query.job;
@@ -89,7 +87,6 @@ app.get("/users", (req, res) => {
     res.send(users);
   }
 });
-
 app.get("/users/:id", (req, res) => {
   const id = req.params["id"];
   let result = findUserById(id);
@@ -99,13 +96,12 @@ app.get("/users/:id", (req, res) => {
     res.send(result);
   }
 });
-
 app.post("/users", (req, res) => {
   const userToAdd = req.body;
+  userToAdd.id = generateId();
   addUser(userToAdd);
-  res.status(200).send();
+  res.status(201).send(userToAdd);
 });
-
 app.delete("/users/:id", (req, res) => {
   const id = req.params["id"];
   const deleted = deleteUserById(id);
@@ -115,7 +111,6 @@ app.delete("/users/:id", (req, res) => {
     res.status(404).send("Resource not found.");
   }
 });
-
 app.listen(port, () => {
   console.log(
     `Example app listening at http://localhost:${port}`
